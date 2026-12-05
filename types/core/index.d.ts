@@ -237,6 +237,10 @@ export interface VxeUIExport {
    * 滚动条工具函数
    */
   scrollbarUtils: VxeScrollbarUtils
+  /**
+   * 弹出元素定位工具函数
+   */
+  popperUtils: VxePopperUtils
 
   /**
    * 全局事件管理
