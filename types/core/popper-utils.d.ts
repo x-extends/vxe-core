@@ -32,6 +32,11 @@ export interface VxePopperUtils {
    */
   getWrapperElement(panelElem: HTMLElement | null | undefined): HTMLElement | null
   /**
+   * 获取包裹容器的滚动元素
+   * @param panelElem
+   */
+  getScrollElement(panelElem: HTMLElement | null | undefined): HTMLElement | null
+  /**
    * 获取插入到指定容器的元素或字符串
    * @param appendTo
    */

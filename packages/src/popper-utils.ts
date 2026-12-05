@@ -6,24 +6,14 @@ import type { VxePopperUtils, VxePopperOptions } from '../../types'
  * 获取包裹容器的元素
  */
 function getWrapperElement(panelElem: HTMLElement | null | undefined) {
-  if (!panelElem) {
-    return null
-  }
-  const doc = panelElem.ownerDocument
-  const bodyEl = doc.body
-  const parentEl = panelElem.parentElement
+  return (panelElem && panelElem.parentElement) || null
+}
 
-  // panel 直接挂在 body 下：返回 body，走原生视口坐标
-  if (parentEl === bodyEl) {
-    return bodyEl
-  }
-
-  if (parentEl === doc.documentElement) {
-    return bodyEl
-  }
-
-  // 普通容器：返回父节点本身，由它决定定位上下文
-  return parentEl || null
+/**
+ * 获取滚动容器的元素
+ */
+function getScrollElement(el: HTMLElement | null | undefined) {
+  return (el && el === document.body ? document.documentElement : el) || null
 }
 
 /**
@@ -66,7 +56,8 @@ export const popperUtils: VxePopperUtils = {
     if (panelElem && targetElem) {
       const domEl = document.documentElement
       const parentWrapperEl = getWrapperElement(teleportTo ? getAppendElement(appendTo) : panelElem)
-      if (parentWrapperEl) {
+      const parentScrollEl = getScrollElement(parentWrapperEl)
+      if (parentWrapperEl && parentScrollEl) {
         const targetWidth = targetElem.offsetWidth
         const targetHeight = targetElem.offsetHeight
         const panelWidth = panelElem.offsetWidth
@@ -78,8 +69,8 @@ export const popperUtils: VxePopperUtils = {
         const visibleHeight = domEl.clientHeight
         const visibleWidth = domEl.clientWidth
 
-        const parentWrapperScrollLeft = parentWrapperEl.scrollLeft
-        const parentWrapperScrollTop = parentWrapperEl.scrollTop
+        const parentWrapperScrollLeft = parentScrollEl.scrollLeft
+        const parentWrapperScrollTop = parentScrollEl.scrollTop
         const parentWrapperOffsetLeft = parentWrapperRect.left
         const parentWrapperOffsetTop = parentWrapperRect.top
         const targetLeft = targetRect.left - parentWrapperOffsetLeft
@@ -190,6 +181,10 @@ export const popperUtils: VxePopperUtils = {
    * 获取包裹容器的元素
    */
   getWrapperElement,
+  /**
+   * 获取包裹容器的滚动元素
+   */
+  getScrollElement,
   /**
    * 获取插入到指定容器的元素或字符串
    */
