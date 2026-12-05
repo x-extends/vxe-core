@@ -55,7 +55,7 @@ export const popperUtils: VxePopperUtils = {
     const stys: Record<string, string> = {}
     if (panelElem && targetElem) {
       const domEl = document.documentElement
-      const parentWrapperEl = getWrapperElement(teleportTo ? getAppendElement(appendTo) : panelElem)
+      const parentWrapperEl = teleportTo ? getAppendElement(appendTo) : getWrapperElement(panelElem)
       const parentScrollEl = getScrollElement(parentWrapperEl)
       if (parentWrapperEl && parentScrollEl) {
         const targetWidth = targetElem.offsetWidth
