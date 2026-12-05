@@ -9,9 +9,21 @@ function getWrapperElement(panelElem: HTMLElement | null | undefined) {
   if (!panelElem) {
     return null
   }
-  const bodyEl = document.body
+  const doc = panelElem.ownerDocument
+  const bodyEl = doc.body
   const parentEl = panelElem.parentElement
-  return (parentEl === bodyEl ? document.documentElement : parentEl) || null
+
+  // panel 直接挂在 body 下：返回 body，走原生视口坐标
+  if (parentEl === bodyEl) {
+    return bodyEl
+  }
+
+  if (parentEl === doc.documentElement) {
+    return bodyEl
+  }
+
+  // 普通容器：返回父节点本身，由它决定定位上下文
+  return parentEl || null
 }
 
 /**
@@ -38,15 +50,12 @@ export const popperUtils: VxePopperUtils = {
    * 更新位置
    */
   updatePlacement(targetElem: HTMLElement | null | undefined, panelElem: HTMLElement | null | undefined, options: VxePopperOptions) {
-    const { defaultTop, defaultLeft, placement, defaultPlacement, appendTo, teleportTo, marginSize, isMinWidth } = Object.assign(
-      {
-        appendTo: '',
-        teleportTo: false,
-        marginSize: 12,
-        isMinWidth: true
-      },
-      options
-    )
+    const { defaultTop, defaultLeft, placement, defaultPlacement, appendTo, teleportTo, marginSize, isMinWidth } = Object.assign({
+      appendTo: '',
+      teleportTo: false,
+      marginSize: 18,
+      isMinWidth: true
+    }, options)
     let panelPlacement: 'top' | 'bottom' = 'bottom'
     let top: number | '' = ''
     let bottom: number | '' = ''
@@ -73,8 +82,8 @@ export const popperUtils: VxePopperUtils = {
         const parentWrapperScrollTop = parentWrapperEl.scrollTop
         const parentWrapperOffsetLeft = parentWrapperRect.left
         const parentWrapperOffsetTop = parentWrapperRect.top
-        const targetLeft = targetRect.left
-        const targetTop = targetRect.top
+        const targetLeft = targetRect.left - parentWrapperOffsetLeft
+        const targetTop = targetRect.top - parentWrapperOffsetTop
 
         minWidth = targetElem.offsetWidth
 
@@ -115,16 +124,12 @@ export const popperUtils: VxePopperUtils = {
           }
           // 如果溢出右边
           if (left + panelWidth + marginSize > visibleWidth) {
-            left -= left + panelWidth + marginSize - visibleWidth
+            left = visibleWidth - panelWidth - marginSize
           }
           // 如果溢出左边
           if (left < marginSize) {
             left = marginSize
           }
-
-          // 偏移
-          top -= parentWrapperOffsetTop
-          left -= parentWrapperOffsetLeft
         } else {
           if (placement === 'top') {
             panelPlacement = 'top'
@@ -160,17 +165,16 @@ export const popperUtils: VxePopperUtils = {
         }
 
         // 箭头
-        if (left === targetLeft) {
-          if (targetWidth <= panelWidth) {
-            arrowLeft = targetWidth / 2
-          }
-        } else if (left < targetLeft) {
-          if (left + panelWidth > targetLeft + targetWidth) {
-            arrowLeft = targetLeft - left + targetWidth / 2
-          } else {
-            arrowLeft = targetLeft - left + (panelWidth - (targetLeft - left)) / 2
-          }
+        const panelViewportLeft = teleportTo ? parentWrapperOffsetLeft + left : panelRect.left + left
+        let arrowLeftValue = targetRect.left + targetWidth / 2 - panelViewportLeft
+        // 限制箭头不溢出 panel
+        if (panelWidth > 0) {
+          const arrowHalf = 5
+          const minArrow = arrowHalf
+          const maxArrow = panelWidth - arrowHalf
+          arrowLeftValue = Math.max(minArrow, Math.min(maxArrow, arrowLeftValue))
         }
+        arrowLeft = arrowLeftValue
       }
     }
     return {
