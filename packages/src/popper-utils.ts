@@ -55,8 +55,8 @@ export const popperUtils: VxePopperUtils = {
     const stys: Record<string, string> = {}
     if (panelElem && targetElem) {
       const domEl = document.documentElement
-      const parentWrapperEl = teleportTo ? getAppendElement(appendTo) : getWrapperElement(panelElem)
-      const parentScrollEl = getScrollElement(parentWrapperEl)
+      const parentWrapperEl = teleportTo ? popperUtils.getAppendElement(appendTo) : popperUtils.getWrapperElement(panelElem)
+      const parentScrollEl = popperUtils.getScrollElement(parentWrapperEl)
       if (parentWrapperEl && parentScrollEl) {
         const targetWidth = targetElem.offsetWidth
         const targetHeight = targetElem.offsetHeight
@@ -91,25 +91,25 @@ export const popperUtils: VxePopperUtils = {
                 top = targetTop - panelHeight
               }
               // 如果上面不够放，则向下
-              if (top < (marginSize - parentWrapperScrollTop)) {
+              if (top < (parentWrapperScrollTop + marginSize)) {
                 panelPlacement = 'bottom'
-                top = targetTop + targetHeight - parentWrapperScrollTop
+                top = targetTop + targetHeight
               }
               // 如果下面不够放，则向上（优先）
-              if (top + panelHeight + marginSize > (visibleHeight - parentWrapperScrollTop)) {
+              if (top + panelHeight + marginSize > (visibleHeight + parentWrapperScrollTop)) {
                 panelPlacement = 'top'
-                top = targetTop - panelHeight - parentWrapperScrollTop
+                top = targetTop - panelHeight
               }
             } else {
             // 如果下面不够放，则向上
-              if (top + panelHeight + marginSize > (visibleHeight - parentWrapperScrollTop)) {
+              if (top + panelHeight + marginSize > (visibleHeight + parentWrapperScrollTop)) {
                 panelPlacement = 'top'
-                top = targetTop - panelHeight - parentWrapperScrollTop
+                top = targetTop - panelHeight
               }
               // 如果上面不够放，则向下（优先）
-              if (top < (marginSize - parentWrapperScrollTop)) {
+              if (top < (parentWrapperScrollTop + marginSize)) {
                 panelPlacement = 'bottom'
-                top = targetTop + targetHeight - parentWrapperScrollTop
+                top = targetTop + targetHeight
               }
             }
           }
