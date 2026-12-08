@@ -55,8 +55,8 @@ export const popperUtils: VxePopperUtils = {
     const stys: Record<string, string> = {}
     if (panelElem && targetElem) {
       const domEl = document.documentElement
-      const parentWrapperEl = teleportTo ? popperUtils.getAppendElement(appendTo) : popperUtils.getWrapperElement(panelElem)
-      const parentScrollEl = popperUtils.getScrollElement(parentWrapperEl)
+      const parentWrapperEl = teleportTo ? getAppendElement(appendTo) : getWrapperElement(panelElem)
+      const parentScrollEl = getScrollElement(parentWrapperEl)
       if (parentWrapperEl && parentScrollEl) {
         const targetWidth = targetElem.offsetWidth
         const targetHeight = targetElem.offsetHeight
@@ -69,7 +69,7 @@ export const popperUtils: VxePopperUtils = {
         const visibleHeight = domEl.clientHeight
         const visibleWidth = domEl.clientWidth
 
-        const parentWrapperScrollLeft = parentScrollEl.scrollLeft
+        // const parentWrapperScrollLeft = parentScrollEl.scrollLeft
         const parentWrapperScrollTop = parentScrollEl.scrollTop
         const parentWrapperOffsetLeft = parentWrapperRect.left
         const parentWrapperOffsetTop = parentWrapperRect.top
@@ -79,8 +79,8 @@ export const popperUtils: VxePopperUtils = {
         minWidth = targetElem.offsetWidth
 
         if (teleportTo) {
-          left = (defaultLeft || (targetLeft - (panelWidth - targetWidth) / 2)) - parentWrapperScrollLeft
-          top = (defaultTop || (targetTop + targetHeight)) - parentWrapperScrollTop
+          left = (defaultLeft || (targetLeft - (panelWidth - targetWidth) / 2))
+          top = (defaultTop || (targetTop + targetHeight))
           if (placement === 'top') {
             panelPlacement = 'top'
             top = targetTop - panelHeight
